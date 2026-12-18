@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>SIWOO FIXIE — 시우 픽시 커스텀 샵</title>
+<style>
+  :root {
+    --bg-outer: #07090d;
+    --glass: rgba(13, 17, 24, 0.82);
+    --glass-hi: rgba(20, 26, 36, 0.92);
+    --border: rgba(255, 255, 255, 0.14);
+    --red: #ef4444;
+    --red-hi: #f87171;
+    --gold: #fde047;
+    --green: #22c55e;
+    --blue: #3b82f6;
+    --cyan: #38bdf8;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-outer);
+    color: var(--text);
+    font-family: 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', -apple-system, sans-serif;
+    touch-action: manipulation;
+  }
+
+  /* Outer App Frame: centers phone stage cleanly on tablets/desktop, full-bleed on phones */
+  .app-shell {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 20%, #1a1518 0%, #07090d 72%);
+  }
+  .game-frame {
+    position: relative;
+    width: 100%;
+    max-width: 470px;
+    height: 100dvh;
+    max-height: 920px;
+    background: #0d0f14;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.78);
+  }
+  @media (min-width: 520px) {
+    .game-frame {
+      height: min(96dvh, 880px);
+      width: calc(min(96dvh, 880px) * 9 / 16);
+      max-width: 500px;
+      border-radius: 26px;
+      border: 3px solid #232834;
+    }
+  }
+
+  /* 9:16 Exact Locked Photorealistic Stage filling entire phone frame */
+  .stage-wrap {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #0d0f14;
+    z-index: 1;
+  }
+  .stage {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translateX(-50%);
+    width: 100%;
+    aspect-ratio: 9 / 16;
+  }
+  .stage img {
+    pointer-events: none;
+    display: block;
+  }
+
+  .layer-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 1;
+  }
+  /* Subtle living neon glow flicker over SIWOO FIXIE sign */
+  .neon-pulse {
+    position: absolute;
+    left: 50%;
+    top: 23%;
+    width: 24%;
+    height: 11%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 62, 48, 0.24) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 2;
+    animation: neonBreath 3.6s ease-in-out infinite;
+  }
+  @keyframes neonBreath {
+    0%, 100% { opacity: 0.75; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.08); }
+  }
+
+  /* Customer standing BEHIND counter_fg */
+  .customer-wrap {
+    position: absolute;
+    left: -1.32%;
+    top: 33.48%;
+    height: 34.60%;
+    z-index: 4;
+    transform-origin: bottom center;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    pointer-events: none;
+  }
+  .customer-wrap.entering {
+    transform: translateX(-110%);
+    opacity: 0;
+  }
+  .customer-wrap.leaving {
+    transform: translateX(-115%);
+    opacity: 0;
+  }
+  .customer-wrap.happy-pop {
+    animation: custCelebrate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .customer-wrap.shake-no {
+    animation: custShake 0.42s ease;
+  }
+  @keyframes custCelebrate {
+    0% { transform: scale(1) translateY(0); }
+    35% { transform: scale(1.05) translateY(-8px); }
+    100% { transform: scale(1) translateY(0); }
+  }
+  @keyframes custShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    75% { transform: translateX(7px); }
+  }
+  .customer-img {
+    height: 100%;
+    width: auto;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.48));
+    animation: subtleBreathe 3.8s ease-in-out infinite;
+  }
+  @keyframes subtleBreathe {
+    0%, 100% { transform: translateY(0) scaleY(1); }
+    50% { transform: translateY(-2px) scaleY(1.006); }
+  }
+
+  /* Wooden workbench lip occluding customer waist seamlessly */
+  .layer-counter {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 34.52%;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  /* Pixel-locked Photorealistic Bike Assembly on Park Tool Stand */
+  .bike-rig {
+    position: absolute;
+    left: -2.49%;
+    top: 34.85%;
+    width: 108.44%;
+    height: 34.31%;
+    z-index: 8;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  }
+  .bike-rig.bike-out {
+    transform: translateX(115%);
+    opacity: 0;
+  }
+  .bike-rig.pop-swap {
+    animation: partPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes partPop {
+    0% { transform: scale(0.975); }
+    55% { transform: scale(1.022); }
+    100% { transform: scale(1); }
+  }
+
+  /* Wheels sit behind frame fork/stays, spin freely on touch! */
+  .wheel-slot {
+    position: absolute;
+    width: 32.41%;
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    cursor: grab;
+    touch-action: none;
+    border-radius: 50%;
+  }
+  .wheel-slot:active { cursor: grabbing; }
+  .wheel-slot.rear { left: 27.31%; top: 64.29%; }
+  .wheel-slot.front { left: 72.77%; top: 64.68%; }
+  .wheel-slot.flat-tire {
+    transform: translate(-50%, -48%) scaleY(0.91) scaleX(1.05);
+    filter: brightness(0.88);
+    transition: transform 0.22s ease;
+  }
+  .wheel-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    will-change: transform;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.48));
+  }
+  .wheel-swap-anim {
+    animation: wheelMount 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes wheelMount {
+    0% { transform: scale(0.75); opacity: 0.4; }
+    70% { transform: scale(1.06); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .frame-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    z-index: 4;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.42));
+  }
+  .chain-rust-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    z-index: 5;
+    transition: opacity 0.14s linear;
+  }
+
+  /* Swappable Handlebar anchored strictly to steerer clamp */
+  .bar-img {
+    position: absolute;
+    z-index: 6;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+    transform-origin: left center;
+  }
+  .bar-img.bar-drop     { left: 62.69%; top: 19.72%; width: 12.58%; height: 20.67%; }
+  .bar-img.bar-bullhorn { left: 62.69%; top: 17.50%; width: 16.83%; height: 9.93%; }
+  .bar-img.bar-riser    { left: 57.05%; top: 13.68%; width: 18.36%; height: 11.48%; }
+  .bar-swap-anim {
+    animation: barSnap 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes barSnap {
+    0% { transform: translateY(-16px) scale(0.88); opacity: 0.35; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  /* Interactive Hotspots right on the Bike (Bolts, Chain Scrub, Flat Tire) */
+  .hotspot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: none;
+  }
+  .bolt-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(245, 158, 11, 0.92);
+    border: 2.5px solid #fef08a;
+    color: #111827;
+    font-size: 11px;
+    font-weight: 900;
+    box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.3), 0 4px 14px rgba(0, 0, 0, 0.6);
+    animation: boltPulse 1.1s ease-in-out infinite;
+    flex-direction: column;
+    line-height: 1.05;
+  }
+  @keyframes boltPulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.12); }
+  }
+  .bolt-rear  { left: 27.31%; top: 64.29%; }
+  .bolt-front { left: 72.77%; top: 64.68%; }
+  .bolt-stem  { left: 63.69%; top: 23.28%; }
+
+  /* Animated SVG Metallic Wrench */
+  .wrench-fx {
+    position: absolute;
+    width: 68px;
+    height: 68px;
+    pointer-events: none;
+    z-index: 20;
+    transform-origin: 20% 50%;
+    animation: wrenchTurn 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.65));
+  }
+  @keyframes wrenchTurn {
+    0% { transform: translate(-15%, -50%) rotate(-50deg) scale(0.9); opacity: 0.95; }
+    55% { transform: translate(-15%, -50%) rotate(42deg) scale(1.06); opacity: 1; }
+    100% { transform: translate(-15%, -50%) rotate(52deg) scale(0.96); opacity: 0; }
+  }
+
+  /* Chain Rub Zone */
+  .chain-zone {
+    left: 39%;
+    top: 67%;
+    width: 22%;
+    height: 18%;
+    border-radius: 16px;
+    border: 2px dashed rgba(251, 191, 36, 0.85);
+    background: rgba(180, 83, 9, 0.25);
+    flex-direction: column;
+    gap: 2px;
+    animation: chainGlow 1.2s ease-in-out infinite;
+  }
+  @keyframes chainGlow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.45); }
+    50% { box-shadow: 0 0 18px 4px rgba(251, 191, 36, 0.65); }
+  }
+  .zone-pill {
+    background: rgba(12, 16, 23, 0.9);
+    border: 1px solid rgba(251, 191, 36, 0.8);
+    color: #fef08a;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Flat Tire Badge */
+  .flat-badge {
+    width: auto;
+    height: auto;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(220, 38, 38, 0.94);
+    border: 2px solid #fecaca;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 900;
+    box-shadow: 0 6px 16px rgba(220, 38, 38, 0.55);
+    animation: boltPulse 1.05s ease-in-out infinite;
+    white-space: nowrap;
+  }
+
+  /* Interactive Floor Pump Overlay — centered thumb-friendly horizontal bar above dock */
+  .pump-overlay {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 196px;
+    padding: 9px 12px;
+    border-radius: 15px;
+    background: rgba(10, 15, 24, 0.94);
+    backdrop-filter: blur(8px);
+    border: 1.5px solid rgba(56, 189, 248, 0.72);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .pump-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .pump-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: #cbd5e1;
+  }
+  .pump-psi {
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #38bdf8;
+  }
+  .pump-bar-bg {
+    width: 100%;
+    height: 9px;
+    border-radius: 999px;
+    background: #1e293b;
+    overflow: hidden;
+  }
+  .pump-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e);
+    transition: width 0.2s ease;
+  }
+  .pump-btn {
+    padding: 10px 14px;
+    border-radius: 11px;
+    border: none;
+    background: linear-gradient(180deg, #38bdf8, #0284c7);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.5);
+    transition: transform 0.08s ease;
+  }
+  .pump-btn:active { transform: translateY(3px) scale(0.96); }
+
+  /* Floating Sparks / Particles / Spin Toast */
+  .fx-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 25;
+    overflow: hidden;
+  }
+  .spark {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: sparkFly 0.55s ease-out forwards;
+  }
+  @keyframes sparkFly {
+    0% { transform: translate(0, 0) scale(1.2); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0.1); opacity: 0; }
+  }
+  .float-toast {
+    position: absolute;
+    left: 50%;
+    top: 43%;
+    transform: translate(-50%, -50%);
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(12, 16, 23, 0.92);
+    border: 1.5px solid rgba(253, 224, 71, 0.7);
+    color: #fef08a;
+    font-size: 13px;
+    font-weight: 900;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    z-index: 35;
+    animation: toastRise 1.15s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    pointer-events: none;
+  }
+  @keyframes toastRise {
+    0% { opacity: 0; transform: translate(-50%, -20%) scale(0.86); }
+    18% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+    80% { opacity: 1; transform: translate(-50%, -72%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -95%) scale(0.95); }
+  }
+
+  /* Vignettes for crisp UI legibility */
+  .vig-top {
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 18%;
+    background: linear-gradient(180deg, rgba(6, 8, 12, 0.88) 0%, rgba(6, 8, 12, 0.28) 70%, transparent 100%);
+    z-index: 10;
+    pointer-events: none;
+  }
+  .vig-bot {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 36%;
+    background: linear-gradient(0deg, rgba(7, 9, 13, 0.97) 0%, rgba(7, 9, 13, 0.86) 66%, transparent 100%);
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  /* Top HUD Bar */
+  .top-hud {
+    position: absolute;
+    top: max(8px, env(safe-area-inset-top));
+    left: 10px;
+    right: 10px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 13px;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+  }
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .day-badge {
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    color: #fff;
+    padding: 3px 7px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+  }
+  .cash-pill {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--gold);
+  }
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .mini-btn {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+    border-radius: 8px;
+    padding: 4px 7px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .mini-btn.active {
+    background: rgba(239, 68, 68, 0.28);
+    border-color: #f87171;
+    color: #fff;
+  }
+  .mini-btn:active { transform: scale(0.94); }
+
+  /* Reading Order Speech Card — strictly above rider's cap & left of SIWOO FIXIE neon */
+  .order-card {
+    position: absolute;
+    top: calc(max(8px, env(safe-area-inset-top)) + 44px);
+    left: 10px;
+    width: 67%;
+    z-index: 28;
+    padding: 8px 10px;
+    border-radius: 14px;
+    background: rgba(12, 16, 23, 0.88);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+    transition: border-color 0.25s ease;
+  }
+  .order-card.warn-flash {
+    border-color: #ef4444;
+    animation: custShake 0.4s ease;
+  }
+  .order-card.ok-flash {
+    border-color: #4ade80;
+  }
+  .order-card::after {
+    content: "";
+    position: absolute;
+    bottom: -7px;
+    left: 34px;
+    width: 12px;
+    height: 12px;
+    background: rgba(12, 16, 23, 0.92);
+    border-right: 1.5px solid rgba(255, 255, 255, 0.22);
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.22);
+    transform: rotate(45deg);
+  }
+  .order-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    gap: 4px;
+  }
+  .order-tag {
+    font-size: 9.5px;
+    font-weight: 800;
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.2);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+  .order-tools {
+    display: flex;
+    gap: 4px;
+  }
+  .tiny-chip {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .tiny-chip.on {
+    background: rgba(253, 224, 71, 0.22);
+    border-color: #fde047;
+    color: #fef08a;
+  }
+  .order-text {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.42;
+    color: #f8fafc;
+    word-break: keep-all;
+  }
+  .order-text .kw {
+    color: inherit;
+    font-weight: 800;
+    transition: color 0.2s ease, background 0.2s ease;
+  }
+  .order-card.show-hints .order-text .kw {
+    color: #fde047;
+    background: rgba(253, 224, 71, 0.14);
+    padding: 0 3px;
+    border-radius: 4px;
+  }
+  .order-card.show-hints .order-text .kw-not {
+    color: #fca5a5;
+    text-decoration: underline wavy #ef4444;
+  }
+
+  /* Right Status Column (Stage selector & Live checklist) */
+  .right-stack {
+    position: absolute;
+    top: calc(max(8px, env(safe-area-inset-top)) + 44px);
+    right: 10px;
+    width: 26%;
+    z-index: 28;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+  .lvl-box {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .lvl-btn {
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 4px 0;
+    border-radius: 6px;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .lvl-btn.active {
+    background: #ef4444;
+    color: #fff;
+  }
+  .spin-pill {
+    padding: 4px 5px;
+    border-radius: 8px;
+    background: rgba(12, 16, 23, 0.84);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    font-size: 9.5px;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.25;
+  }
+
+  /* Bottom Workbench Control Dock overlaid cleanly over bottom dark wooden counter */
+  .bottom-dock {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    padding: 8px 10px max(10px, env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, rgba(10, 13, 19, 0.82) 0%, rgba(8, 10, 15, 0.96) 28%, #080a0f 100%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  /* Assembly Mode UI */
+  .cat-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .cat-tab {
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #cbd5e1;
+    border-radius: 9px;
+    padding: 7px 2px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    position: relative;
+    min-width: 0;
+  }
+  .cat-tab.active {
+    background: linear-gradient(180deg, #ef4444, #dc2626);
+    border-color: #f87171;
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(239, 68, 68, 0.35);
+  }
+  .cat-dot {
+    position: absolute;
+    top: 3px;
+    right: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fde047;
+  }
+
+  .part-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .part-row.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .part-row.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+
+  .part-card {
+    min-width: 0;
+    border: 1.5px solid rgba(255, 255, 255, 0.13);
+    background: rgba(26, 31, 42, 0.9);
+    border-radius: 10px;
+    padding: 6px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .part-card:active { transform: scale(0.95); }
+  .part-card.selected {
+    background: rgba(239, 68, 68, 0.22);
+    border-color: #f87171;
+    box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.45);
+  }
+  .part-thumb {
+    width: 38px;
+    height: 30px;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+  }
+  .color-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.42);
+    box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.45), 0 2px 6px rgba(0, 0, 0, 0.5);
+  }
+  .part-name {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #fff;
+    text-align: center;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .part-row.cols-6 .part-name { font-size: 9.5px; }
+  .part-price {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--gold);
+  }
+
+  .action-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .main-cta {
+    flex: 1;
+    border: none;
+    border-radius: 12px;
+    padding: 11px 12px;
+    background: linear-gradient(180deg, #22c55e, #15803d);
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 16px rgba(22, 163, 74, 0.42);
+    letter-spacing: -0.2px;
+  }
+  .main-cta.amber {
+    background: linear-gradient(180deg, #f59e0b, #d97706);
+    box-shadow: 0 5px 16px rgba(217, 119, 6, 0.42);
+  }
+  .main-cta.blue {
+    background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+    box-shadow: 0 5px 16px rgba(37, 99, 235, 0.45);
+  }
+  .main-cta:active { transform: scale(0.98); }
+
+  /* Payment & Real Cash Drawer Mode */
+  .pay-panel {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    animation: drawerSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pay-panel.active { display: flex; }
+  @keyframes drawerSlideUp {
+    0% { transform: translateY(36px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+  }
+  .pos-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 5px;
+    align-items: center;
+    padding: 6px 8px;
+    border-radius: 11px;
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+  }
+  .pos-cell { text-align: center; }
+  .pos-lbl { font-size: 9.5px; color: #94a3b8; font-weight: 700; }
+  .pos-num { font-size: 13.5px; font-weight: 900; color: #fff; }
+  .pos-num.paid { color: #38bdf8; }
+  .pos-num.chg { color: #fde047; }
+
+  .receipt-mini {
+    font-size: 10.5px;
+    color: #cbd5e1;
+    background: rgba(30, 41, 59, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 5px 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    justify-content: space-between;
+  }
+  .math-hint-box {
+    display: none;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #fef08a;
+    background: rgba(161, 98, 7, 0.3);
+    border: 1px solid rgba(253, 224, 71, 0.55);
+    border-radius: 9px;
+    padding: 6px 9px;
+    line-height: 1.4;
+  }
+  .math-hint-box.show { display: block; }
+
+  /* Placed Change Tray */
+  .tray-strip {
+    min-height: 36px;
+    padding: 4px 7px;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #1b2838, #111827);
+    border: 1.5px dashed rgba(56, 189, 248, 0.45);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tray-placeholder {
+    font-size: 10.5px;
+    color: #64748b;
+    font-weight: 700;
+    width: 100%;
+    text-align: center;
+  }
+  .tray-item {
+    height: 26px;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+    animation: moneyDrop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+  }
+  .tray-item:active { transform: scale(0.85); }
+  @keyframes moneyDrop {
+    0% { transform: translateY(18px) scale(0.7); opacity: 0.3; }
+    100% { transform: translateY(0) scale(1); opacity: 1; }
+  }
+
+  /* Brushed Steel Open Cash Drawer */
+  .cash-drawer {
+    padding: 6px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #333945 0%, #171b22 100%);
+    border: 2px solid #525b6c;
+    box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.8);
+  }
+  .drawer-bills {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-bottom: 5px;
+  }
+  .drawer-coins {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .money-slot {
+    border: 1px solid #3f4857;
+    background: linear-gradient(180deg, #12161d, #0b0e13);
+    border-radius: 8px;
+    padding: 3px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    cursor: pointer;
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75);
+  }
+  .money-slot:active {
+    transform: scale(0.94);
+    border-color: #fde047;
+    background: #1f2937;
+  }
+  .money-slot.bill img { width: 92%; height: 28px; object-fit: contain; }
+  .money-slot.coin img { width: 27px; height: 27px; object-fit: contain; }
+  .money-lbl { font-size: 9px; font-weight: 800; color: #cbd5e1; }
+
+  /* Modals (Upgrade Shop / Parent Report / Day Summary) */
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(4, 6, 10, 0.78);
+    backdrop-filter: blur(6px);
+    z-index: 60;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-height: 82%;
+    overflow-y: auto;
+    border-radius: 18px;
+    background: #121620;
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    padding: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title { font-size: 16px; font-weight: 900; color: #fff; }
+  .close-btn {
+    border: none;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .upg-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  .upg-info h4 { font-size: 13px; color: #fff; margin-bottom: 2px; }
+  .upg-info p { font-size: 11px; color: #94a3b8; }
+  .buy-btn {
+    border: none;
+    border-radius: 9px;
+    padding: 7px 11px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 900;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .buy-btn.owned { background: #1e293b; color: #4ade80; cursor: default; }
+  .buy-btn:disabled { opacity: 0.45; }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .stat-box {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 11px;
+    padding: 10px;
+    text-align: center;
+  }
+  .stat-k { font-size: 10.5px; color: #94a3b8; }
+  .stat-v { font-size: 18px; font-weight: 900; color: #fde047; margin-top: 2px; }
+  .miss-list {
+    font-size: 11.5px;
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 10px;
+    padding: 8px 10px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="game-frame" id="gameFrame">
+
+    <!-- 9:16 Photorealistic Interactive Workshop Stage -->
+    <div class="stage-wrap">
+      <div class="stage" id="stage">
+        <img class="layer-bg" src="assets/bg/shop_bg.jpg" alt="시우 픽시 샵">
+        <div class="neon-pulse"></div>
+
+        <!-- Real Korean Street Cyclist Customer -->
+        <div class="customer-wrap" id="customerWrap">
+          <img class="customer-img" id="customerImg" src="assets/customers/cust_0_order.webp" alt="손님">
+        </div>
+
+        <!-- Wooden Workbench Lip Occluding Waist -->
+        <img class="layer-counter" src="assets/bg/counter_fg.webp" alt="">
+
+        <!-- Pixel-Aligned Interactive Fixie Bike Rig -->
+        <div class="bike-rig" id="bikeRig">
+          <div class="wheel-slot rear" id="rearWheelSlot" title="드래그해서 바퀴 회전">
+            <img class="wheel-img" id="rearWheelImg" src="assets/wheels/wheel_chrome.webp" alt="뒷바퀴">
+          </div>
+          <div class="wheel-slot front" id="frontWheelSlot" title="드래그해서 바퀴 회전">
+            <img class="wheel-img" id="frontWheelImg" src="assets/wheels/wheel_chrome.webp" alt="앞바퀴">
+          </div>
+
+          <img class="frame-img" id="frameImg" src="assets/bike/frame_silver.webp" alt="픽시 프레임">
+          <img class="chain-rust-img" id="chainRustImg" src="assets/bike/chain_rust.webp" style="opacity:0" alt="">
+          <img class="bar-img bar-drop" id="barImg" src="assets/bars/bar_drop.webp" alt="핸들바">
+
+          <!-- Interactive Wrench Bolt Hotspots -->
+          <div class="hotspot bolt-btn bolt-rear" id="boltRear" style="display:none"><span>🔧</span><span id="boltRearTxt">0/3</span></div>
+          <div class="hotspot bolt-btn bolt-front" id="boltFront" style="display:none"><span>🔧</span><span id="boltFrontTxt">0/3</span></div>
+          <div class="hotspot bolt-btn bolt-stem" id="boltStem" style="display:none"><span>🔧</span><span id="boltStemTxt">0/3</span></div>
+
+          <!-- Chain Oil Scrub Zone -->
+          <div class="hotspot chain-zone" id="chainZone" style="display:none">
+            <span class="zone-pill" id="chainPill">🛢️ 문질러 기름칠 0%</span>
+          </div>
+
+          <!-- Flat Tire Indicator -->
+          <div class="hotspot flat-badge" id="flatRearBadge" style="display:none; left:27.3%; top:84%;">💨 뒷바퀴 펑크! 터치</div>
+          <div class="hotspot flat-badge" id="flatFrontBadge" style="display:none; left:72.8%; top:84%;">💨 앞바퀴 펑크! 터치</div>
+        </div>
+
+        <div class="fx-layer" id="fxLayer"></div>
+        <div class="vig-top"></div>
+        <div class="vig-bot"></div>
+      </div>
+    </div>
+
+    <!-- Floor Air Pump Interactive Mini-Tool (Inside game-frame so zero clipping!) -->
+    <div class="pump-overlay" id="pumpOverlay" style="display:none">
+      <div class="pump-info">
+        <div class="pump-top-row"><span>💨 타이어 공기압 펌프</span><span class="pump-psi" id="pumpPsiTxt">20 PSI</span></div>
+        <div class="pump-bar-bg"><div class="pump-bar-fill" id="pumpFill" style="width:20%"></div></div>
+      </div>
+      <button class="pump-btn" id="pumpActionBtn">⬇️ 펌프질!</button>
+    </div>
+
+    <!-- Top HUD (Anchored strictly inside game-frame width!) -->
+    <div class="top-hud">
+      <div class="hud-left">
+        <span class="day-badge" id="dayBadge">DAY 1</span>
+        <span class="cash-pill" id="cashTxt">₩ 0</span>
+      </div>
+      <div class="hud-right">
+        <button class="mini-btn" id="upgBtn">🛠️샵</button>
+        <button class="mini-btn" id="reportBtn">📊기록</button>
+        <button class="mini-btn" id="bgmBtn">🎵OFF</button>
+      </div>
+    </div>
+
+    <!-- Customer Reading Mission Speech Bubble -->
+    <div class="order-card show-hints" id="orderCard">
+      <div class="order-meta">
+        <span class="order-tag" id="orderTag">손님 주문 · 읽기 미션</span>
+        <div class="order-tools">
+          <button class="tiny-chip" id="ttsBtn" title="읽어주기">🔊읽기</button>
+          <button class="tiny-chip on" id="hintToggleBtn" title="키워드 힌트">💡힌트</button>
+        </div>
+      </div>
+      <div class="order-text" id="orderText">주문을 불러오는 중...</div>
+    </div>
+
+    <!-- Right Quick Controls (Stage 1-3 + Wheel Spin Feedback) -->
+    <div class="right-stack">
+      <div class="lvl-box" id="lvlBox">
+        <button class="lvl-btn active" data-lvl="1">1단</button>
+        <button class="lvl-btn" data-lvl="2">2단</button>
+        <button class="lvl-btn" data-lvl="3">3단</button>
+      </div>
+      <div class="spin-pill" id="spinPill">🌀 바퀴 회전</div>
+    </div>
+
+    <!-- Bottom Workbench Control Dock -->
+    <div class="bottom-dock">
+      <!-- MODE A: Parts Customizer & Repair -->
+      <div id="buildPanel" style="display:flex;flex-direction:column;gap:7px;">
+        <div class="cat-tabs" id="catTabs">
+          <button class="cat-tab active" data-cat="frame">프레임</button>
+          <button class="cat-tab" data-cat="frontWheel">앞바퀴</button>
+          <button class="cat-tab" data-cat="rearWheel">뒷바퀴</button>
+          <button class="cat-tab" data-cat="bar">핸들</button>
+        </div>
+        <div class="part-row cols-6" id="partRow"></div>
+        <div class="action-row">
+          <button class="main-cta" id="checkBuildBtn">조립 완료 · 손님 확인받기</button>
+        </div>
+      </div>
+
+      <!-- MODE B: Real Open KRW Cash Drawer -->
+      <div class="pay-panel" id="payPanel">
+        <div class="pos-bar">
+          <div class="pos-cell">
+            <div class="pos-lbl">청구 금액</div>
+            <div class="pos-num" id="posTotal">0원</div>
+          </div>
+          <div class="pos-cell">
+            <div class="pos-lbl">손님이 낸 돈</div>
+            <div class="pos-num paid" id="posPaid">0원</div>
+          </div>
+          <div class="pos-cell">
+            <div class="pos-lbl">꺼낸 거스름돈</div>
+            <div class="pos-num chg" id="posGiven">0원</div>
+          </div>
+          <button class="mini-btn" id="mathHintBtn">🧮힌트</button>
+        </div>
+
+        <div class="receipt-mini" id="receiptMini"></div>
+        <div class="math-hint-box" id="mathHintBox"></div>
+
+        <div class="tray-strip" id="trayStrip">
+          <span class="tray-placeholder">아래 돈통에서 거스름돈을 터치해 꺼내세요 (접시 돈 터치 시 취소)</span>
+        </div>
+
+        <div class="cash-drawer">
+          <div class="drawer-bills">
+            <button class="money-slot bill" data-val="5000"><img src="assets/money/bill_5000.webp" alt="5000원"><span class="money-lbl">5,000원</span></button>
+            <button class="money-slot bill" data-val="1000"><img src="assets/money/bill_1000.webp" alt="1000원"><span class="money-lbl">1,000원</span></button>
+          </div>
+          <div class="drawer-coins">
+            <button class="money-slot coin" data-val="500"><img src="assets/money/coin_500.webp" alt="500원"><span class="money-lbl">500원</span></button>
+            <button class="money-slot coin" data-val="100"><img src="assets/money/coin_100.webp" alt="100원"><span class="money-lbl">100원</span></button>
+            <button class="money-slot coin" data-val="50"><img src="assets/money/coin_50.webp" alt="50원"><span class="money-lbl">50원</span></button>
+            <button class="money-slot coin" data-val="10"><img src="assets/money/coin_10.webp" alt="10원"><span class="money-lbl">10원</span></button>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button class="mini-btn" id="clearTrayBtn" style="padding:11px 12px;font-size:12px;">비우기</button>
+          <button class="main-cta blue" id="giveChangeBtn">거스름돈 건네주기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upgrade Shop Modal -->
+    <div class="modal-backdrop" id="upgModal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div class="modal-title">🛠️ 시우 픽시 샵 업그레이드</div>
+          <button class="close-btn" data-close="upgModal">✕</button>
+        </div>
+        <div id="upgList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+
+    <!-- Learning Report Modal (For Dad) -->
+    <div class="modal-backdrop" id="reportModal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div class="modal-title">📊 시우 학습 리포트 (읽기 · 계산)</div>
+          <button class="close-btn" data-close="reportModal">✕</button>
+        </div>
+        <div class="stat-grid" id="reportStats"></div>
+        <div class="miss-list" id="reportMisses"></div>
+        <button class="mini-btn" id="resetSaveBtn" style="align-self:flex-end;color:#fca5a5;">기록 초기화</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(() => {
+  /* ================= 1. PARTS & CATALOG DATA ================= */
+  const FRAMES = [
+    { id: 'red',    name: '캔디 레드',  short: '빨강',  kw: ['빨간', '캔디 레드', '빨강'], color: 'linear-gradient(135deg,#ef4444,#7f1d1d)', p1: 200, p2: 230 },
+    { id: 'black',  name: '매트 블랙',  short: '블랙',  kw: ['검정', '매트 블랙', '블랙'], color: 'linear-gradient(135deg,#475569,#0f172a)', p1: 200, p2: 210 },
+    { id: 'mint',   name: '민트',       short: '민트',  kw: ['민트', '체레스트 민트'],     color: 'linear-gradient(135deg,#5eead4,#0f766e)', p1: 250, p2: 260 },
+    { id: 'blue',   name: '블루',       short: '블루',  kw: ['파란', '블루', '일렉트릭 블루'], color: 'linear-gradient(135deg,#3b82f6,#1e3a8a)', p1: 200, p2: 240 },
+    { id: 'silver', name: '실버',       short: '실버',  kw: ['은색', '크롬 실버', '실버'], color: 'linear-gradient(135deg,#f1f5f9,#64748b)', p1: 150, p2: 220 },
+    { id: 'gold',   name: '골드',       short: '골드',  kw: ['금색', '골드'],             color: 'linear-gradient(135deg,#fde047,#a16207)', p1: 250, p2: 280 },
+  ];
+
+  const WHEELS = [
+    { id: 'trispoke', name: '삼발이 휠',  img: 'assets/wheels/wheel_trispoke.webp', p1: 200, p2: 190 },
+    { id: 'deeprim',  name: '딥림 카본',  img: 'assets/wheels/wheel_deeprim.webp',  p1: 150, p2: 170 },
+    { id: 'disc',     name: '디스크 휠',  img: 'assets/wheels/wheel_disc.webp',     p1: 250, p2: 220 },
+    { id: 'chrome',   name: '크롬 클래식', img: 'assets/wheels/wheel_chrome.webp',  p1: 100, p2: 140 },
+  ];
+
+  const BARS = [
+    { id: 'drop',     name: '드롭바',  img: 'assets/bars/bar_drop.webp',     p1: 100, p2: 110 },
+    { id: 'bullhorn', name: '불혼바',  img: 'assets/bars/bar_bullhorn.webp', p1: 150, p2: 130 },
+    { id: 'riser',    name: '라이저바', img: 'assets/bars/bar_riser.webp',   p1: 100, p2: 120 },
+  ];
+
+  const MONEY_IMG = {
+    5000: 'assets/money/bill_5000.webp',
+    1000: 'assets/money/bill_1000.webp',
+    500:  'assets/money/coin_500.webp',
+    100:  'assets/money/coin_100.webp',
+    50:   'assets/money/coin_50.webp',
+    10:   'assets/money/coin_10.webp',
+  };
+
+  const UPGRADES = [
+    { id: 'impact', name: '⚡ 전동 임팩트 렌치', desc: '볼트 조이기 3회 -> 1회로 초고속 장착', cost: 800 },
+    { id: 'pumppro', name: '💨 고압 디지털 펌프', desc: '타이어 공기압 2번 펌핑으로 즉시 완료', cost: 1000 },
+    { id: 'neon', name: '🔴 프리미엄 매장 조명', desc: '손님 만족 팁 +60원 추가', cost: 1500 },
+    { id: 'sns', name: '📱 성수동 단골 홍보', desc: '완료 보너스 +100원 추가', cost: 2400 },
+  ];
+
+  /* ================= 2. WEB AUDIO SYNTH ENGINE ================= */
+  let audioCtx = null;
+  let bgmTimer = null;
+  let bgmOn = false;
+
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playTone(freq, dur, type = 'sine', vol = 0.14, freqEnd = null) {
+    ensureAudio();
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, now + dur);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+  }
+
+  function playNoise(dur, filterFreq, vol = 0.14) {
+    ensureAudio();
+    if (!audioCtx) return;
+    const bufSize = Math.floor(audioCtx.sampleRate * dur);
+    const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+    const src = audioCtx.createBufferSource();
+    src.buffer = buf;
+    const flt = audioCtx.createBiquadFilter();
+    flt.type = 'bandpass';
+    flt.frequency.value = filterFreq;
+    flt.Q.value = 1.4;
+    const gain = audioCtx.createGain();
+    const now = audioCtx.currentTime;
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    src.connect(flt);
+    flt.connect(gain);
+    gain.connect(audioCtx.destination);
+    src.start(now);
+  }
+
+  const SFX = {
+    partSnap() {
+      playTone(320, 0.07, 'triangle', 0.16, 620);
+      setTimeout(() => playTone(880, 0.06, 'sine', 0.12, 1240), 45);
+    },
+    wrench(impact = false) {
+      if (impact) {
+        playNoise(0.11, 1800, 0.2);
+        playTone(220, 0.12, 'sawtooth', 0.12, 480);
+      } else {
+        playTone(1150, 0.04, 'square', 0.09, 760);
+        setTimeout(() => playTone(1580, 0.05, 'triangle', 0.11, 1200), 55);
+      }
+    },
+    pump() {
+      playNoise(0.18, 2200, 0.22);
+      playTone(190, 0.14, 'sine', 0.1, 340);
+    },
+    scrub() {
+      playNoise(0.09, 3200, 0.14);
+      playTone(1400 + Math.random() * 400, 0.05, 'sine', 0.06);
+    },
+    wheelTick(speed) {
+      const f = Math.min(1800, 620 + Math.abs(speed) * 28);
+      playTone(f, 0.022, 'triangle', 0.055, f * 0.7);
+    },
+    drawerOpen() {
+      playNoise(0.12, 950, 0.16);
+      setTimeout(() => playTone(1320, 0.22, 'sine', 0.16, 1760), 80);
+      setTimeout(() => playTone(1760, 0.28, 'sine', 0.13), 160);
+    },
+    money(val) {
+      if (val >= 1000) {
+        playNoise(0.09, 2800, 0.12);
+        playTone(460, 0.05, 'sine', 0.07, 540);
+      } else {
+        const pitch = val === 500 ? 1480 : val === 100 ? 1820 : val === 50 ? 2150 : 2480;
+        playTone(pitch, 0.14, 'sine', 0.12, pitch * 1.04);
+      }
+    },
+    ok() {
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.16, 'triangle', 0.14), i * 75));
+    },
+    warn() {
+      playTone(260, 0.14, 'sawtooth', 0.11, 180);
+      setTimeout(() => playTone(210, 0.18, 'sawtooth', 0.1, 150), 130);
+    }
+  };
+
+  function toggleBgm() {
+    ensureAudio();
+    bgmOn = !bgmOn;
+    document.getElementById('bgmBtn').textContent = bgmOn ? '🎵ON' : '🎵OFF';
+    document.getElementById('bgmBtn').classList.toggle('active', bgmOn);
+    if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+    if (bgmOn) {
+      const chords = [
+        [220, 261.6, 329.6, 392],
+        [174.6, 220, 261.6, 329.6],
+        [196, 246.9, 293.7, 349.2],
+        [164.8, 220, 246.9, 329.6],
+      ];
+      let step = 0;
+      const playBeat = () => {
+        if (!bgmOn) return;
+        const ch = chords[Math.floor(step / 4) % chords.length];
+        if (step % 4 === 0) ch.forEach(f => playTone(f, 0.85, 'sine', 0.028));
+        if (step % 2 === 0) playTone(92, 0.08, 'sine', 0.06, 42);
+        if (step % 2 === 1) playNoise(0.04, 5200, 0.022);
+        step++;
+      };
+      playBeat();
+      bgmTimer = setInterval(playBeat, 460);
+    }
+  }
+
+  /* ================= 3. SAVE & LEARNING STATS ================= */
+  const SAVE_KEY = 'siwoo_fixie_v1';
+  let save = {
+    day: 1,
+    servedToday: 0,
+    cash: 0,
+    level: 1,
+    upgrades: {},
+    stats: {
+      totalDone: 0,
+      readTries: 0,
+      readFirstOk: 0,
+      mathTries: 0,
+      mathFirstOk: 0,
+      mathMisses: []
+    }
+  };
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      save = { ...save, ...parsed, upgrades: parsed.upgrades || {}, stats: { ...save.stats, ...(parsed.stats || {}) } };
+    }
+  } catch (e) {}
+  function persist() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+  }
+
+  /* ================= 4. GAME STATE ================= */
+  let state = {
+    phase: 'build', // 'build' | 'pay' | 'done'
+    activeCat: 'frame',
+    showHints: true,
+    order: null,
+    readFailedThisOrder: false,
+    mathFailedThisOrder: false,
+    bike: {
+      frame: 'silver',
+      frontWheel: 'chrome',
+      rearWheel: 'chrome',
+      bar: 'drop',
+    },
+    bolts: { front: 0, rear: 0, stem: 0 }, // remaining wrench taps needed
+    pumpTarget: null, // null | 'front' | 'rear'
+    pumpPsi: 100,
+    needChainOil: false,
+    chainProgress: 100,
+    spinBonusEarned: false,
+    tray: [], // array of coin/bill values
+    wheelAngle: { front: 0, rear: 0 },
+    wheelVel: { front: 0, rear: 0 },
+  };
+
+  /* ================= 5. ORDER GENERATOR (READING + 초3 MATH) ================= */
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function pickOther(arr, excludeId) { return pick(arr.filter(x => x.id !== excludeId)); }
+  function partPrice(p) { return save.level === 1 ? p.p1 : p.p2; }
+
+  function generateOrder() {
+    const lvl = save.level;
+    const custIdx = Math.floor(Math.random() * 3);
+
+    // Randomize starting old bike so Siwoo always gets to visually change parts!
+    const initFrame = pick(FRAMES).id;
+    const initFW = pick(WHEELS).id;
+    const initRW = pick(WHEELS).id;
+    const initBar = pick(BARS).id;
+    state.bike = { frame: initFrame, frontWheel: initFW, rearWheel: initRW, bar: initBar };
+
+    const req = {};
+    const items = []; // receipt breakdown { label, price }
+    let htmlText = '';
+    let plainText = '';
+    let coupon = 0;
+    let pumpTarget = null;
+    let needChain = false;
+
+    const fTarget = pickOther(FRAMES, initFrame);
+    const fwTarget = pickOther(WHEELS, initFW);
+    const rwTarget = pickOther(WHEELS, initRW);
+    const barTarget = pickOther(BARS, initBar);
+
+    if (lvl === 1) {
+      // Stage 1: Short, crystal clear 2-part request + occasional easy repair
+      req.frame = fTarget.id;
+      items.push({ label: `${fTarget.name} 프레임`, price: partPrice(fTarget) });
+
+      if (Math.random() < 0.55) {
+        req.frontWheel = fwTarget.id;
+        items.push({ label: `앞 ${fwTarget.name}`, price: partPrice(fwTarget) });
+        htmlText = `"안녕하세요! 프레임은 <span class="kw">${fTarget.name}</span>, 앞바퀴는 <span class="kw">${fwTarget.name}</span>로 맞춰주세요!"`;
+        plainText = `안녕하세요! 프레임은 ${fTarget.name}, 앞바퀴는 ${fwTarget.name}로 맞춰주세요!`;
+      } else {
+        req.bar = barTarget.id;
+        items.push({ label: `${barTarget.name}`, price: partPrice(barTarget) });
+        htmlText = `"프레임은 <span class="kw">${fTarget.name}</span>로 바꾸고, 핸들은 <span class="kw">${barTarget.name}</span> 달아주세요!"`;
+        plainText = `프레임은 ${fTarget.name}로 바꾸고, 핸들은 ${barTarget.name} 달아주세요!`;
+      }
+      if (Math.random() < 0.45) {
+        if (Math.random() < 0.5) {
+          pumpTarget = 'rear';
+          items.push({ label: '뒷바퀴 공기압', price: 50 });
+          htmlText = htmlText.slice(0, -1) + ` 아, <span class="kw">뒷바퀴 바람</span>도 넣어주세요!"`;
+          plainText += ' 아, 뒷바퀴 바람도 넣어주세요!';
+        } else {
+          needChain = true;
+          items.push({ label: '체인 기름칠', price: 50 });
+          htmlText = htmlText.slice(0, -1) + ` <span class="kw">체인 기름칠</span>도 부탁해요!"`;
+          plainText += ' 체인 기름칠도 부탁해요!';
+        }
+      }
+    } else if (lvl === 2) {
+      // Stage 2: 3 conditions + hands-on repair + borrowing-rich prices!
+      req.frame = fTarget.id;
+      req.frontWheel = fwTarget.id;
+      req.bar = barTarget.id;
+      items.push({ label: `${fTarget.name} 프레임`, price: partPrice(fTarget) });
+      items.push({ label: `앞 ${fwTarget.name}`, price: partPrice(fwTarget) });
+      items.push({ label: `${barTarget.name}`, price: partPrice(barTarget) });
+
+      const repairRoll = Math.random();
+      if (repairRoll < 0.42) {
+        pumpTarget = Math.random() < 0.5 ? 'rear' : 'front';
+        const sideKo = pumpTarget === 'rear' ? '뒷바퀴' : '앞바퀴';
+        items.push({ label: `${sideKo} 펑크 수리`, price: 60 });
+        htmlText = `"<span class="kw">${fTarget.name}</span> 프레임에 앞바퀴는 <span class="kw">${fwTarget.name}</span>, 핸들은 <span class="kw">${barTarget.name}</span>로 맞춰주세요. <span class="kw">${sideKo} 바람</span>도 펌프로 채워주세요!"`;
+        plainText = `${fTarget.name} 프레임에 앞바퀴는 ${fwTarget.name}, 핸들은 ${barTarget.name}로 맞춰주세요. ${sideKo} 바람도 펌프로 채워주세요!`;
+      } else if (repairRoll < 0.84) {
+        needChain = true;
+        items.push({ label: '녹슨 체인 정비', price: 70 });
+        htmlText = `"프레임은 <span class="kw">${fTarget.name}</span>, 앞바퀴 <span class="kw">${fwTarget.name}</span>, 핸들은 <span class="kw">${barTarget.name}</span> 부탁해요! <span class="kw">체인이 녹슬어서</span> 기름칠도 해주세요."`;
+        plainText = `프레임은 ${fTarget.name}, 앞바퀴 ${fwTarget.name}, 핸들은 ${barTarget.name} 부탁해요! 체인이 녹슬어서 기름칠도 해주세요.`;
+      } else {
+        req.rearWheel = rwTarget.id;
+        items.push({ label: `뒤 ${rwTarget.name}`, price: partPrice(rwTarget) });
+        htmlText = `"<span class="kw">${fTarget.name}</span> 프레임, 앞바퀴 <span class="kw">${fwTarget.name}</span>, 뒷바퀴 <span class="kw">${rwTarget.name}</span>, 핸들은 <span class="kw">${barTarget.name}</span> 풀커스텀 해주세요!"`;
+        plainText = `${fTarget.name} 프레임, 앞바퀴 ${fwTarget.name}, 뒷바퀴 ${rwTarget.name}, 핸들은 ${barTarget.name} 풀커스텀 해주세요!`;
+      }
+    } else {
+      // Stage 3: Tricky reading comprehension (negations "A 말고 B", pairs x2, discount coupon!)
+      const wrongBar = pickOther(BARS, barTarget.id);
+      const wrongW = pickOther(WHEELS, rwTarget.id);
+      const pattern = Math.floor(Math.random() * 3);
+
+      req.frame = fTarget.id;
+      items.push({ label: `${fTarget.name} 프레임`, price: partPrice(fTarget) });
+
+      if (pattern === 0) {
+        // Negation on handlebar + rear wheel + chain oil
+        req.bar = barTarget.id;
+        req.rearWheel = rwTarget.id;
+        needChain = true;
+        items.push({ label: `${barTarget.name}`, price: partPrice(barTarget) });
+        items.push({ label: `뒤 ${rwTarget.name}`, price: partPrice(rwTarget) });
+        items.push({ label: '체인 기름칠', price: 70 });
+        htmlText = `"프레임은 <span class="kw">${fTarget.name}</span>! 핸들은 <span class="kw-not">${wrongBar.name} 말고</span> <span class="kw">${barTarget.name}</span>로, 뒷바퀴는 <span class="kw">${rwTarget.name}</span>에 <span class="kw">체인 기름칠</span>까지 부탁해요!"`;
+        plainText = `프레임은 ${fTarget.name}! 핸들은 ${wrongBar.name} 말고 ${barTarget.name}로, 뒷바퀴는 ${rwTarget.name}에 체인 기름칠까지 부탁해요!`;
+      } else if (pattern === 1) {
+        // Pair multiplication ("앞뒤 바퀴 둘 다") + 100원 discount coupon!
+        const pairW = pick(WHEELS);
+        req.frontWheel = pairW.id;
+        req.rearWheel = pairW.id;
+        // Make sure starting wheels aren't already both pairW
+        if (state.bike.frontWheel === pairW.id) state.bike.frontWheel = pickOther(WHEELS, pairW.id).id;
+        if (state.bike.rearWheel === pairW.id) state.bike.rearWheel = pickOther(WHEELS, pairW.id).id;
+        coupon = 100;
+        items.push({ label: `${pairW.name} × 2개`, price: partPrice(pairW) * 2 });
+        items.push({ label: '단골 쿠폰 할인', price: -100 });
+        htmlText = `"<span class="kw">${fTarget.name}</span> 프레임에 <span class="kw">앞·뒷바퀴 둘 다 ${pairW.name}</span>로 맞춰주세요! 단골 <span class="kw">100원 할인 쿠폰</span> 쓸게요."`;
+        plainText = `${fTarget.name} 프레임에 앞뒷바퀴 둘 다 ${pairW.name}로 맞춰주세요! 단골 100원 할인 쿠폰 쓸게요.`;
+      } else {
+        // Negation on wheel + pump repair + handlebar
+        req.rearWheel = rwTarget.id;
+        req.bar = barTarget.id;
+        pumpTarget = 'front';
+        items.push({ label: `뒤 ${rwTarget.name}`, price: partPrice(rwTarget) });
+        items.push({ label: `${barTarget.name}`, price: partPrice(barTarget) });
+        items.push({ label: '앞바퀴 펌프 수리', price: 60 });
+        htmlText = `"<span class="kw">${fTarget.name}</span> 프레임에 뒷바퀴는 <span class="kw-not">${wrongW.name} 말고</span> <span class="kw">${rwTarget.name}</span>! 핸들은 <span class="kw">${barTarget.name}</span>, <span class="kw">앞바퀴 바람</span>도 채워주세요!"`;
+        plainText = `${fTarget.name} 프레임에 뒷바퀴는 ${wrongW.name} 말고 ${rwTarget.name}! 핸들은 ${barTarget.name}, 앞바퀴 바람도 채워주세요!`;
+      }
+    }
+
+    const total = Math.max(100, items.reduce((s, x) => s + x.price, 0));
+
+    // Engineer realistic payment bills targeting 3-digit - 2-digit & 0-borrowing!
+    let paid;
+    if (total < 500) {
+      paid = (lvl === 1 && total % 100 === 0) ? 500 : (Math.random() < 0.55 ? 500 : 1000);
+    } else if (total < 1000) {
+      paid = 1000;
+    } else if (total < 2000) {
+      paid = 2000;
+    } else {
+      paid = 5000;
+    }
+
+    return {
+      custIdx,
+      req,
+      items,
+      total,
+      paid,
+      change: paid - total,
+      coupon,
+      htmlText,
+      plainText,
+      pumpTarget,
+      needChain,
+    };
+  }
+
+  /* ================= 6. DOM REFERENCES & RENDER ================= */
+  const $ = id => document.getElementById(id);
+
+  function spawnSparks(xPx, yPx, color = '#fde047', count = 10) {
+    const fx = $('fxLayer');
+    for (let i = 0; i < count; i++) {
+      const sp = document.createElement('div');
+      sp.className = 'spark';
+      sp.style.left = xPx + 'px';
+      sp.style.top = yPx + 'px';
+      sp.style.background = color;
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 22 + Math.random() * 44;
+      sp.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+      sp.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
+      fx.appendChild(sp);
+      setTimeout(() => sp.remove(), 580);
+    }
+  }
+
+  function showToast(msg) {
+    const fx = $('fxLayer');
+    const t = document.createElement('div');
+    t.className = 'float-toast';
+    t.textContent = msg;
+    fx.appendChild(t);
+    setTimeout(() => t.remove(), 1200);
+  }
+
+  function showWrenchAt(el) {
+    const fx = $('fxLayer');
+    const stageRect = $('stage').getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2 - stageRect.left;
+    const cy = r.top + r.height / 2 - stageRect.top;
+    const w = document.createElement('div');
+    w.className = 'wrench-fx';
+    w.style.left = cx + 'px';
+    w.style.top = cy + 'px';
+    w.innerHTML = `<svg viewBox="0 0 80 40" width="68" height="34">
+      <defs><linearGradient id="stl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#94a3b8"/><stop offset="100%" stop-color="#475569"/></linearGradient></defs>
+      <path d="M16 12 C6 12 2 18 6 26 L12 22 L17 22 L17 17 L12 17 Z" fill="url(#stl)" stroke="#1e293b" stroke-width="1.5"/>
+      <rect x="15" y="15" width="54" height="10" rx="5" fill="url(#stl)" stroke="#1e293b" stroke-width="1.5"/>
+      <circle cx="63" cy="20" r="3" fill="#1e293b"/>
+    </svg>`;
+    fx.appendChild(w);
+    spawnSparks(cx, cy, '#fde047', 12);
+    setTimeout(() => w.remove(), 380);
+  }
+
+  function renderHud() {
+    $('dayBadge').textContent = `DAY ${save.day}`;
+    $('cashTxt').textContent = `₩ ${save.cash.toLocaleString()}`;
+    document.querySelectorAll('.lvl-btn').forEach(b => {
+      b.classList.toggle('active', Number(b.dataset.lvl) === save.level);
+    });
+  }
+
+  function renderBike() {
+    $('frameImg').src = `assets/bike/frame_${state.bike.frame}.webp`;
+    $('frontWheelImg').src = `assets/wheels/wheel_${state.bike.frontWheel}.webp`;
+    $('rearWheelImg').src = `assets/wheels/wheel_${state.bike.rearWheel}.webp`;
+    const barEl = $('barImg');
+    barEl.src = `assets/bars/bar_${state.bike.bar}.webp`;
+    barEl.className = `bar-img bar-${state.bike.bar}`;
+
+    // Bolts
+    const maxBolts = save.upgrades.impact ? 1 : 3;
+    const updBolt = (id, txtId, left) => {
+      const el = $(id);
+      if (left > 0 && state.phase === 'build') {
+        el.style.display = 'flex';
+        $(txtId).textContent = `${maxBolts - left}/${maxBolts}`;
+      } else {
+        el.style.display = 'none';
+      }
+    };
+    updBolt('boltRear', 'boltRearTxt', state.bolts.rear);
+    updBolt('boltFront', 'boltFrontTxt', state.bolts.front);
+    updBolt('boltStem', 'boltStemTxt', state.bolts.stem);
+
+    // Flat tire state
+    const rearFlat = state.pumpTarget === 'rear' && state.pumpPsi < 100;
+    const frontFlat = state.pumpTarget === 'front' && state.pumpPsi < 100;
+    $('rearWheelSlot').classList.toggle('flat-tire', rearFlat);
+    $('frontWheelSlot').classList.toggle('flat-tire', frontFlat);
+    $('flatRearBadge').style.display = (rearFlat && state.phase === 'build') ? 'flex' : 'none';
+    $('flatFrontBadge').style.display = (frontFlat && state.phase === 'build') ? 'flex' : 'none';
+    if (!rearFlat && !frontFlat) $('pumpOverlay').style.display = 'none';
+
+    // Rusty chain overlay
+    const chainNeed = state.needChainOil && state.chainProgress < 100;
+    $('chainRustImg').style.opacity = chainNeed ? ((100 - state.chainProgress) / 100).toFixed(2) : '0';
+    $('chainZone').style.display = (chainNeed && state.phase === 'build') ? 'flex' : 'none';
+    $('chainPill').textContent = `🛢️ 문질러 기름칠 ${Math.round(state.chainProgress)}%`;
+
+    // Main CTA status hint
+    const pendingBolts = state.bolts.front + state.bolts.rear + state.bolts.stem;
+    const cta = $('checkBuildBtn');
+    if (pendingBolts > 0) {
+      cta.className = 'main-cta amber';
+      cta.textContent = `🔧 빛나는 볼트를 터치해 조여주세요! (${pendingBolts}회)`;
+    } else if (rearFlat || frontFlat) {
+      cta.className = 'main-cta amber';
+      cta.textContent = '💨 펑크 난 바퀴를 터치해 펌프질하세요!';
+    } else if (chainNeed) {
+      cta.className = 'main-cta amber';
+      cta.textContent = '🛢️ 녹슨 체인을 손가락으로 문질러 기름칠하세요!';
+    } else {
+      cta.className = 'main-cta';
+      cta.textContent = '✅ 조립 완료 · 손님 확인받기';
+    }
+  }
+
+  function renderPartSelector() {
+    const cat = state.activeCat;
+    const row = $('partRow');
+    row.innerHTML = '';
+
+    document.querySelectorAll('.cat-tab').forEach(t => {
+      t.classList.toggle('active', t.dataset.cat === cat);
+    });
+
+    if (cat === 'frame') {
+      row.className = 'part-row cols-6';
+      FRAMES.forEach(f => {
+        const btn = document.createElement('button');
+        btn.className = 'part-card' + (state.bike.frame === f.id ? ' selected' : '');
+        btn.innerHTML = `<div class="color-dot" style="background:${f.color}"></div><div class="part-name">${f.short}</div><div class="part-price">${partPrice(f)}</div>`;
+        btn.onclick = () => selectPart('frame', f.id);
+        row.appendChild(btn);
+      });
+    } else if (cat === 'frontWheel' || cat === 'rearWheel') {
+      row.className = 'part-row cols-4';
+      WHEELS.forEach(w => {
+        const btn = document.createElement('button');
+        btn.className = 'part-card' + (state.bike[cat] === w.id ? ' selected' : '');
+        btn.innerHTML = `<img class="part-thumb" src="${w.img}" alt="${w.name}"><div class="part-name">${w.name}</div><div class="part-price">${partPrice(w)}원</div>`;
+        btn.onclick = () => selectPart(cat, w.id);
+        row.appendChild(btn);
+      });
+    } else if (cat === 'bar') {
+      row.className = 'part-row';
+      BARS.forEach(b => {
+        const btn = document.createElement('button');
+        btn.className = 'part-card' + (state.bike.bar === b.id ? ' selected' : '');
+        btn.innerHTML = `<img class="part-thumb" src="${b.img}" alt="${b.name}"><div class="part-name">${b.name}</div><div class="part-price">${partPrice(b)}원</div>`;
+        btn.onclick = () => selectPart('bar', b.id);
+        row.appendChild(btn);
+      });
+    }
+  }
+
+  function selectPart(cat, id) {
+    if (state.phase !== 'build') return;
+    if (state.bike[cat] === id) return;
+    state.bike[cat] = id;
+    SFX.partSnap();
+
+    const boltsNeeded = save.upgrades.impact ? 1 : 3;
+    if (cat === 'frontWheel') {
+      state.bolts.front = boltsNeeded;
+      $('frontWheelImg').classList.remove('wheel-swap-anim');
+      void $('frontWheelImg').offsetWidth;
+      $('frontWheelImg').classList.add('wheel-swap-anim');
+      state.wheelVel.front = 14;
+    } else if (cat === 'rearWheel') {
+      state.bolts.rear = boltsNeeded;
+      $('rearWheelImg').classList.remove('wheel-swap-anim');
+      void $('rearWheelImg').offsetWidth;
+      $('rearWheelImg').classList.add('wheel-swap-anim');
+      state.wheelVel.rear = 14;
+    } else if (cat === 'bar') {
+      state.bolts.stem = boltsNeeded;
+      $('barImg').classList.remove('bar-swap-anim');
+      void $('barImg').offsetWidth;
+      $('barImg').classList.add('bar-swap-anim');
+    } else {
+      $('bikeRig').classList.remove('pop-swap');
+      void $('bikeRig').offsetWidth;
+      $('bikeRig').classList.add('pop-swap');
+    }
+
+    renderBike();
+    renderPartSelector();
+  }
+
+  /* ================= 7. HANDS-ON REPAIR & SPIN PHYSICS ================= */
+  function tightenBolt(which, el) {
+    if (state.bolts[which] <= 0) return;
+    state.bolts[which] = Math.max(0, state.bolts[which] - 1);
+    SFX.wrench(!!save.upgrades.impact);
+    showWrenchAt(el);
+    if (state.bolts[which] === 0) {
+      showToast('🔧 단단히 고정 완료!');
+      if (which === 'front') state.wheelVel.front = 18;
+      if (which === 'rear') state.wheelVel.rear = 18;
+    }
+    renderBike();
+  }
+  $('boltRear').addEventListener('pointerdown', e => { e.stopPropagation(); tightenBolt('rear', $('boltRear')); });
+  $('boltFront').addEventListener('pointerdown', e => { e.stopPropagation(); tightenBolt('front', $('boltFront')); });
+  $('boltStem').addEventListener('pointerdown', e => { e.stopPropagation(); tightenBolt('stem', $('boltStem')); });
+
+  // Interactive Tire Air Pump
+  function openPump() {
+    if (state.phase !== 'build') return;
+    $('pumpOverlay').style.display = 'flex';
+    updatePumpUI();
+  }
+  function updatePumpUI() {
+    $('pumpPsiTxt').textContent = `${state.pumpPsi} PSI`;
+    $('pumpFill').style.width = `${state.pumpPsi}%`;
+  }
+  $('flatRearBadge').addEventListener('pointerdown', e => { e.stopPropagation(); openPump(); });
+  $('flatFrontBadge').addEventListener('pointerdown', e => { e.stopPropagation(); openPump(); });
+  $('pumpActionBtn').addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    if (state.pumpPsi >= 100) return;
+    const step = save.upgrades.pumppro ? 42 : 22;
+    state.pumpPsi = Math.min(100, state.pumpPsi + step);
+    SFX.pump();
+    updatePumpUI();
+    const targetBadge = state.pumpTarget === 'rear' ? $('rearWheelSlot') : $('frontWheelSlot');
+    const st = $('stage').getBoundingClientRect();
+    const wr = targetBadge.getBoundingClientRect();
+    spawnSparks(wr.left + wr.width / 2 - st.left, wr.top + wr.height / 2 - st.top, '#38bdf8', 8);
+    if (state.pumpPsi >= 100) {
+      showToast('💨 100 PSI 공기압 빵빵!');
+      if (state.pumpTarget === 'rear') state.wheelVel.rear = 16;
+      else state.wheelVel.front = 16;
+      setTimeout(() => { $('pumpOverlay').style.display = 'none'; renderBike(); }, 320);
+    } else {
+      renderBike();
+    }
+  });
+
+  // Interactive Chain Oil Rubbing (drag or rapid tap!)
+  let scrubbing = false;
+  let lastScrubX = 0;
+  function doChainScrub(clientX, clientY) {
+    if (!state.needChainOil || state.chainProgress >= 100) return;
+    state.chainProgress = Math.min(100, state.chainProgress + 9);
+    SFX.scrub();
+    const st = $('stage').getBoundingClientRect();
+    spawnSparks(clientX - st.left, clientY - st.top, '#fbbf24', 5);
+    if (state.chainProgress >= 100) {
+      showToast('✨ 체인 반짝반짝 기름칠 완료!');
+      state.wheelVel.rear = 20;
+    }
+    renderBike();
+  }
+  const cz = $('chainZone');
+  cz.addEventListener('pointerdown', e => {
+    e.stopPropagation();
+    scrubbing = true;
+    lastScrubX = e.clientX;
+    doChainScrub(e.clientX, e.clientY);
+  });
+  window.addEventListener('pointermove', e => {
+    if (!scrubbing) return;
+    if (Math.abs(e.clientX - lastScrubX) > 10) {
+      lastScrubX = e.clientX;
+      doChainScrub(e.clientX, e.clientY);
+    }
+  });
+  window.addEventListener('pointerup', () => { scrubbing = false; });
+
+  // Free Touch-Spin Physics on Front & Rear Wheels!
+  function bindWheelSpin(slotId, which) {
+    const slot = $(slotId);
+    let dragging = false;
+    let prevAngle = 0;
+    let movedDist = 0;
+
+    function getAngle(e) {
+      const r = slot.getBoundingClientRect();
+      return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+    }
+    slot.addEventListener('pointerdown', e => {
+      // If this tire is flat, tapping opens pump immediately!
+      if (state.pumpTarget === which && state.pumpPsi < 100 && state.phase === 'build') {
+        openPump();
+        return;
+      }
+      dragging = true;
+      movedDist = 0;
+      prevAngle = getAngle(e);
+      slot.setPointerCapture(e.pointerId);
+    });
+    slot.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const cur = getAngle(e);
+      let d = cur - prevAngle;
+      if (d > 180) d -= 360;
+      if (d < -180) d += 360;
+      prevAngle = cur;
+      movedDist += Math.abs(d);
+      state.wheelAngle[which] += d;
+      state.wheelVel[which] = Math.max(-32, Math.min(32, d * 1.45));
+    });
+    slot.addEventListener('pointerup', () => {
+      if (!dragging) return;
+      dragging = false;
+      // Simple tap also gives a fun quick spin kick!
+      if (movedDist < 6) {
+        state.wheelVel[which] = (state.wheelVel[which] >= 0 ? 1 : -1) * 22;
+      }
+      if (!state.spinBonusEarned && Math.abs(state.wheelVel[which]) > 12) {
+        state.spinBonusEarned = true;
+        save.cash += 20;
+        persist();
+        renderHud();
+        showToast('🌀 바퀴 회전 점검 보너스 +20원!');
+      }
+    });
+  }
+  bindWheelSpin('frontWheelSlot', 'front');
+  bindWheelSpin('rearWheelSlot', 'rear');
+
+  // 60FPS Wheel Rotation & Hub Audio Loop
+  let lastTickF = 0, lastTickR = 0;
+  function animLoop() {
+    ['front', 'rear'].forEach(w => {
+      if (Math.abs(state.wheelVel[w]) > 0.08) {
+        state.wheelAngle[w] = (state.wheelAngle[w] + state.wheelVel[w]) % 360;
+        state.wheelVel[w] *= 0.968;
+        const img = w === 'front' ? $('frontWheelImg') : $('rearWheelImg');
+        img.style.transform = `rotate(${state.wheelAngle[w].toFixed(1)}deg)`;
+        const now = performance.now();
+        const interval = Math.max(48, 220 - Math.abs(state.wheelVel[w]) * 7);
+        if (w === 'front' && now - lastTickF > interval) { lastTickF = now; SFX.wheelTick(state.wheelVel[w]); }
+        if (w === 'rear' && now - lastTickR > interval) { lastTickR = now; SFX.wheelTick(state.wheelVel[w]); }
+      }
+    });
+    const maxV = Math.max(Math.abs(state.wheelVel.front), Math.abs(state.wheelVel.rear));
+    const sp = $('spinPill');
+    if (maxV > 4) {
+      sp.textContent = `🌀 ${Math.round(maxV * 14)} RPM`;
+    } else {
+      sp.textContent = '🌀 바퀴 회전';
+    }
+    requestAnimationFrame(animLoop);
+  }
+  requestAnimationFrame(animLoop);
+
+  /* ================= 8. READING VERIFICATION & PAYMENT FLOW ================= */
+  function verifyBuild() {
+    const o = state.order;
+    const pendingBolts = state.bolts.front + state.bolts.rear + state.bolts.stem;
+    if (pendingBolts > 0) {
+      SFX.warn();
+      showToast('🔧 먼저 반짝이는 볼트를 다 조여주세요!');
+      return;
+    }
+    if (state.pumpTarget && state.pumpPsi < 100) {
+      SFX.warn();
+      openPump();
+      showToast('💨 펑크 난 바퀴에 바람을 채워주세요!');
+      return;
+    }
+    if (state.needChainOil && state.chainProgress < 100) {
+      SFX.warn();
+      showToast('🛢️ 녹슨 체인을 손가락으로 문질러주세요!');
+      return;
+    }
+
+    // Check every requested part against reading comprehension order
+    const mismatches = [];
+    if (o.req.frame && state.bike.frame !== o.req.frame) mismatches.push('프레임 색');
+    if (o.req.frontWheel && state.bike.frontWheel !== o.req.frontWheel) mismatches.push('앞바퀴 휠');
+    if (o.req.rearWheel && state.bike.rearWheel !== o.req.rearWheel) mismatches.push('뒷바퀴 휠');
+    if (o.req.bar && state.bike.bar !== o.req.bar) mismatches.push('핸들 종류');
+
+    if (mismatches.length > 0) {
+      state.readFailedThisOrder = true;
+      SFX.warn();
+      const card = $('orderCard');
+      card.classList.remove('warn-flash');
+      void card.offsetWidth;
+      card.classList.add('warn-flash');
+      $('customerWrap').classList.remove('shake-no');
+      void $('customerWrap').offsetWidth;
+      $('customerWrap').classList.add('shake-no');
+      showToast(`📖 주문서 다시 읽기: ${mismatches.join(', ')} 확인!`);
+      return;
+    }
+
+    // SUCCESS! Reading & Repair passed!
+    save.stats.readTries++;
+    if (!state.readFailedThisOrder) save.stats.readFirstOk++;
+    persist();
+
+    SFX.ok();
+    $('customerImg').src = `assets/customers/cust_${o.custIdx}_happy.webp`;
+    $('customerWrap').classList.remove('happy-pop');
+    void $('customerWrap').offsetWidth;
+    $('customerWrap').classList.add('happy-pop');
+    $('orderCard').classList.add('ok-flash');
+    $('orderTag').textContent = '조립 완벽! · 거스름돈 계산';
+    $('orderText').innerHTML = `"우와, 딱 원하던 픽시예요!! <span class="kw">${o.paid.toLocaleString()}원</span> 드릴게요. 거스름돈 부탁해요!"`;
+
+    // Spin both wheels joyfully!
+    state.wheelVel.front = 20;
+    state.wheelVel.rear = 20;
+
+    // Transition to Open Cash Drawer Payment Phase
+    setTimeout(() => enterPayPhase(), 420);
+  }
+
+  function enterPayPhase() {
+    state.phase = 'pay';
+    state.tray = [];
+    SFX.drawerOpen();
+    $('buildPanel').style.display = 'none';
+    $('payPanel').classList.add('active');
+    $('mathHintBox').classList.remove('show');
+    renderBike();
+    renderPayUI();
+  }
+
+  function renderPayUI() {
+    const o = state.order;
+    const given = state.tray.reduce((s, v) => s + v, 0);
+    $('posTotal').textContent = `${o.total.toLocaleString()}원`;
+    $('posPaid').textContent = `${o.paid.toLocaleString()}원`;
+    $('posGiven').textContent = `${given.toLocaleString()}원`;
+
+    $('receiptMini').innerHTML = o.items.map(it =>
+      `<span>${it.label} <b>${it.price >= 0 ? it.price : it.price}원</b></span>`
+    ).join('');
+
+    const tray = $('trayStrip');
+    if (state.tray.length === 0) {
+      tray.innerHTML = `<span class="tray-placeholder">아래 돈통에서 거스름돈을 터치해 꺼내세요 (접시 돈 터치 시 취소)</span>`;
+    } else {
+      tray.innerHTML = '';
+      state.tray.forEach((val, idx) => {
+        const im = document.createElement('img');
+        im.className = 'tray-item';
+        im.src = MONEY_IMG[val];
+        im.alt = `${val}원`;
+        im.title = '터치하면 돈통으로 반환';
+        im.onclick = () => {
+          state.tray.splice(idx, 1);
+          SFX.money(val);
+          renderPayUI();
+        };
+        tray.appendChild(im);
+      });
+    }
+  }
+
+  function buildMathHint(paid, total) {
+    const ans = paid - total;
+    // Intuitive step-up subtraction explanation for 3rd graders
+    const nextHundred = Math.ceil(total / 100) * 100;
+    if (nextHundred > total && nextHundred < paid) {
+      const step1 = nextHundred - total;
+      const step2 = paid - nextHundred;
+      return `🧮 계산 팁: ${total}원에 <b>${step1}원</b>을 더하면 ${nextHundred}원! 여기서 ${paid}원까지 <b>${step2}원</b> 더 필요 -> ${step1} + ${step2} = <b>${ans}원</b>!`;
+    }
+    return `🧮 계산 팁: ${paid.toLocaleString()}원 - ${total.toLocaleString()}원 = <b>${ans.toLocaleString()}원</b>`;
+  }
+
+  function submitChange() {
+    const o = state.order;
+    const given = state.tray.reduce((s, v) => s + v, 0);
+    if (given !== o.change) {
+      state.mathFailedThisOrder = true;
+      SFX.warn();
+      const diffMsg = given < o.change ? '조금 부족해요!' : '조금 많아요! 접시 위 돈을 눌러 뺄 수 있어요.';
+      showToast(`🧮 다시 계산해 볼까요? ${diffMsg}`);
+      $('mathHintBox').innerHTML = buildMathHint(o.paid, o.total);
+      $('mathHintBox').classList.add('show');
+      const missStr = `${o.paid} - ${o.total} (정답 ${o.change}, 입력 ${given})`;
+      if (!save.stats.mathMisses.includes(missStr)) {
+        save.stats.mathMisses.unshift(missStr);
+        if (save.stats.mathMisses.length > 8) save.stats.mathMisses.pop();
+        persist();
+      }
+      return;
+    }
+
+    // PAYMENT PERFECT!
+    save.stats.mathTries++;
+    if (!state.mathFailedThisOrder) save.stats.mathFirstOk++;
+    save.stats.totalDone++;
+    save.servedToday++;
+
+    const tip = (save.upgrades.neon ? 60 : 0) + (save.upgrades.sns ? 100 : 0) + (!state.readFailedThisOrder && !state.mathFailedThisOrder ? 50 : 0);
+    const earned = o.total + tip;
+    save.cash += earned;
+
+    let dayUpMsg = '';
+    if (save.servedToday >= 4) {
+      save.day++;
+      save.servedToday = 0;
+      dayUpMsg = ` · DAY ${save.day} 돌파!`;
+    }
+    persist();
+    renderHud();
+
+    SFX.ok();
+    const st = $('stage').getBoundingClientRect();
+    spawnSparks(st.width * 0.5, st.height * 0.48, '#fde047', 22);
+    spawnSparks(st.width * 0.5, st.height * 0.48, '#4ade80', 18);
+    showToast(`🎉 계산 완벽! +${earned.toLocaleString()}원${tip > 0 ? ` (팁 ${tip}원)` : ''}${dayUpMsg}`);
+
+    state.phase = 'done';
+    $('customerWrap').classList.add('leaving');
+    $('bikeRig').classList.add('bike-out');
+
+    setTimeout(() => startNextOrder(), 950);
+  }
+
+  /* ================= 9. ORDER LIFECYCLE & MODALS ================= */
+  function startNextOrder() {
+    const o = generateOrder();
+    state.order = o;
+    state.phase = 'build';
+    state.activeCat = 'frame';
+    state.readFailedThisOrder = false;
+    state.mathFailedThisOrder = false;
+    state.bolts = { front: 0, rear: 0, stem: 0 };
+    state.pumpTarget = o.pumpTarget;
+    state.pumpPsi = o.pumpTarget ? 20 : 100;
+    state.needChainOil = o.needChain;
+    state.chainProgress = o.needChain ? 0 : 100;
+    state.spinBonusEarned = false;
+    state.tray = [];
+
+    // Default hint highlight ON for Stage 1, OFF for Stage 2-3 (toggleable anytime)
+    state.showHints = (save.level === 1);
+    $('orderCard').classList.toggle('show-hints', state.showHints);
+    $('hintToggleBtn').classList.toggle('on', state.showHints);
+    $('orderCard').classList.remove('ok-flash', 'warn-flash');
+
+    $('orderTag').textContent = `손님 주문 · ${save.level}단계 읽기 미션`;
+    $('orderText').innerHTML = o.htmlText;
+
+    $('payPanel').classList.remove('active');
+    $('buildPanel').style.display = 'flex';
+    $('pumpOverlay').style.display = 'none';
+
+    $('customerImg').src = `assets/customers/cust_${o.custIdx}_order.webp`;
+    $('customerWrap').classList.remove('leaving', 'happy-pop', 'shake-no');
+    $('customerWrap').classList.add('entering');
+    $('bikeRig').classList.add('bike-out');
+
+    renderHud();
+    renderBike();
+    renderPartSelector();
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        $('customerWrap').classList.remove('entering');
+        $('bikeRig').classList.remove('bike-out');
+      });
+    });
+  }
+
+  function speakOrder() {
+    if (!('speechSynthesis' in window) || !state.order) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(state.phase === 'pay'
+      ? `${state.order.paid}원 드릴게요. 거스름돈 부탁해요!`
+      : state.order.plainText);
+    u.lang = 'ko-KR';
+    u.rate = 0.94;
+    window.speechSynthesis.speak(u);
+  }
+
+  function openUpgrades() {
+    const list = $('upgList');
+    list.innerHTML = '';
+    UPGRADES.forEach(u => {
+      const owned = !!save.upgrades[u.id];
+      const div = document.createElement('div');
+      div.className = 'upg-item';
+      div.innerHTML = `<div class="upg-info"><h4>${u.name}</h4><p>${u.desc}</p></div>`;
+      const b = document.createElement('button');
+      b.className = 'buy-btn' + (owned ? ' owned' : '');
+      b.textContent = owned ? '보유중 ✓' : `₩ ${u.cost.toLocaleString()}`;
+      b.disabled = owned || save.cash < u.cost;
+      b.onclick = () => {
+        if (owned || save.cash < u.cost) return;
+        save.cash -= u.cost;
+        save.upgrades[u.id] = true;
+        persist();
+        SFX.ok();
+        renderHud();
+        openUpgrades();
+      };
+      div.appendChild(b);
+      list.appendChild(div);
+    });
+    $('upgModal').classList.add('open');
+  }
+
+  function openReport() {
+    const s = save.stats;
+    const readPct = s.readTries ? Math.round((s.readFirstOk / s.readTries) * 100) : 0;
+    const mathPct = s.mathTries ? Math.round((s.mathFirstOk / s.mathTries) * 100) : 0;
+    $('reportStats').innerHTML = `
+      <div class="stat-box"><div class="stat-k">완성한 픽시</div><div class="stat-v">${s.totalDone}대</div></div>
+      <div class="stat-box"><div class="stat-k">누적 수익</div><div class="stat-v">₩${save.cash.toLocaleString()}</div></div>
+      <div class="stat-box"><div class="stat-k">글 읽기 1회 정답률</div><div class="stat-v">${readPct}%</div></div>
+      <div class="stat-box"><div class="stat-k">거스름돈 1회 정답률</div><div class="stat-v">${mathPct}%</div></div>
+    `;
+    $('reportMisses').innerHTML = s.mathMisses.length
+      ? `<b>최근 다시 푼 계산 기록 (아빠 확인용)</b><br>• ` + s.mathMisses.join('<br>• ')
+      : `<b>최근 계산 오답 없음!</b> 시우가 아주 잘하고 있어요.`;
+    $('reportModal').classList.add('open');
+  }
+
+  /* ================= 10. EVENT BINDINGS ================= */
+  document.querySelectorAll('.cat-tab').forEach(t => {
+    t.onclick = () => { state.activeCat = t.dataset.cat; renderPartSelector(); };
+  });
+  document.querySelectorAll('.lvl-btn').forEach(b => {
+    b.onclick = () => {
+      const nl = Number(b.dataset.lvl);
+      if (nl === save.level) return;
+      save.level = nl;
+      persist();
+      startNextOrder();
+    };
+  });
+  $('hintToggleBtn').onclick = () => {
+    state.showHints = !state.showHints;
+    $('orderCard').classList.toggle('show-hints', state.showHints);
+    $('hintToggleBtn').classList.toggle('on', state.showHints);
+  };
+  $('ttsBtn').onclick = speakOrder;
+  $('bgmBtn').onclick = toggleBgm;
+  $('checkBuildBtn').onclick = verifyBuild;
+  $('giveChangeBtn').onclick = submitChange;
+  $('clearTrayBtn').onclick = () => { state.tray = []; renderPayUI(); };
+  $('mathHintBtn').onclick = () => {
+    if (!state.order) return;
+    $('mathHintBox').innerHTML = buildMathHint(state.order.paid, state.order.total);
+    $('mathHintBox').classList.toggle('show');
+  };
+  document.querySelectorAll('.money-slot').forEach(btn => {
+    btn.onclick = () => {
+      const val = Number(btn.dataset.val);
+      if (state.tray.length >= 16) return;
+      state.tray.push(val);
+      SFX.money(val);
+      renderPayUI();
+    };
+  });
+  $('upgBtn').onclick = openUpgrades;
+  $('reportBtn').onclick = openReport;
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.onclick = () => $(btn.dataset.close).classList.remove('open');
+  });
+  $('resetSaveBtn').onclick = () => {
+    localStorage.removeItem(SAVE_KEY);
+    location.reload();
+  };
+
+  /* ================= 11. STAGE FIT, PRELOAD & BOOT ================= */
+  function fitStage() {
+    const gf = $('gameFrame');
+    const st = $('stage');
+    const fw = gf.clientWidth;
+    const fh = gf.clientHeight;
+    // Always keep stage exact 9:16 matching frame width so bike & customer NEVER clip horizontally!
+    const sh = fw * (16 / 9);
+    st.style.width = fw + 'px';
+    st.style.height = sh + 'px';
+    // Shift slightly up on shorter screens so bike stays cleanly above the bottom dock
+    const offsetY = Math.min(0, Math.max(-55, (fh - sh) * 0.55));
+    st.style.top = offsetY + 'px';
+  }
+  window.addEventListener('resize', fitStage);
+  fitStage();
+
+  // Background preload all remaining lightweight WebP assets (~1MB total) AFTER initial visible paint
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      [
+        ...FRAMES.map(f => `assets/bike/frame_${f.id}.webp`),
+        ...WHEELS.map(w => w.img),
+        ...BARS.map(b => b.img),
+        ...[0,1,2].flatMap(i => [`assets/customers/cust_${i}_order.webp`, `assets/customers/cust_${i}_happy.webp`]),
+        ...Object.values(MONEY_IMG),
+        'assets/bike/chain_rust.webp',
+      ].forEach(src => { const i = new Image(); i.src = src; });
+    }, 350);
+  });
+
+  startNextOrder();
+
+  // Optional visual QA preview hash hooks (unused during normal gameplay)
+  if (location.hash === '#qa-repair') {
+    save.level = 2;
+    state.bike = { frame: 'mint', frontWheel: 'trispoke', rearWheel: 'disc', bar: 'bullhorn' };
+    state.bolts = { front: 2, rear: 0, stem: 1 };
+    state.pumpTarget = 'rear';
+    state.pumpPsi = 35;
+    state.needChainOil = true;
+    state.chainProgress = 20;
+    state.order.htmlText = `"<span class="kw">체레스트 민트</span> 프레임에 앞바퀴 <span class="kw">삼발이 휠</span>, 핸들 <span class="kw">불혼바</span>! <span class="kw">뒷바퀴 펑크</span>랑 <span class="kw">체인 기름칠</span>도 부탁해요!"`;
+    $('orderText').innerHTML = state.order.htmlText;
+    $('orderCard').classList.add('show-hints');
+    $('pumpOverlay').style.display = 'flex';
+    updatePumpUI();
+    renderBike();
+    renderPartSelector();
+  } else if (location.hash === '#qa-pay') {
+    state.bike = { frame: 'red', frontWheel: 'trispoke', rearWheel: 'deeprim', bar: 'drop' };
+    state.needChainOil = false;
+    state.chainProgress = 100;
+    state.pumpTarget = null;
+    state.pumpPsi = 100;
+    state.order.total = 630;
+    state.order.paid = 1000;
+    state.order.change = 370;
+    state.order.items = [
+      { label: '캔디 레드 프레임', price: 230 },
+      { label: '앞 삼발이 휠', price: 190 },
+      { label: '드롭바', price: 110 },
+      { label: '체인 정비', price: 100 },
+    ];
+    $('customerImg').src = 'assets/customers/cust_0_happy.webp';
+    $('orderTag').textContent = '조립 완벽! · 거스름돈 계산';
+    $('orderText').innerHTML = `"우와, 딱 원하던 픽시예요!! <span class="kw">1,000원</span> 드릴게요. 거스름돈 부탁해요!"`;
+    $('orderCard').classList.add('ok-flash', 'show-hints');
+    state.phase = 'pay';
+    state.tray = [100, 100, 100, 50, 10, 10];
+    $('buildPanel').style.display = 'none';
+    $('payPanel').classList.add('active');
+    renderBike();
+    renderPayUI();
+  }
+})();
+</script>
+</body>
+</html>

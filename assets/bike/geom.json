@@ -1,0 +1,42 @@
+{
+  "canvas_w": 1344,
+  "canvas_h": 756,
+  "rear_wheel": {
+    "cx": 367.0,
+    "cy": 486.0,
+    "r": 211.0
+  },
+  "front_wheel": {
+    "cx": 978.0,
+    "cy": 489.0,
+    "r": 211.0
+  },
+  "bb": {
+    "cx": 620.0,
+    "cy": 522.0
+  },
+  "stem_clamp": {
+    "x": 856.0,
+    "y": 176.0
+  },
+  "bars": {
+    "bar_drop": {
+      "w": 302,
+      "h": 279,
+      "anchor_x": 24.0,
+      "anchor_y": 48.0
+    },
+    "bar_bullhorn": {
+      "w": 404,
+      "h": 134,
+      "anchor_x": 24.0,
+      "anchor_y": 78.0
+    },
+    "bar_riser": {
+      "w": 398,
+      "h": 140,
+      "anchor_x": 144.0,
+      "anchor_y": 111.0
+    }
+  }
+}
